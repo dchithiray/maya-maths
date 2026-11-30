@@ -67,7 +67,9 @@ async function openLearning(a,until){
  const roundRecorded=[...(statistics.sessions||[]),...(statistics.supportedSessions||[]),...(statistics.challengeSessions||[])].some(round=>new Date(round.at||0).getTime()>=programmeStart);
  const selectedKeys=Object.entries(selection).flatMap(([factor,items])=>items.map(n=>factor+' × '+n));
  const attemptRecorded=new Date(progressUpdatedAt.multiplication||0).getTime()>=programmeStart&&selectedKeys.some(key=>(statistics.facts?.[key]?.attempts||0)+(statistics.supportedFacts?.[key]?.attempts||0)>0);
- const practiceText=practice?practice.event_type==='attempt'?'Practice in progress':'Practice round completed':roundRecorded?'Practice round completed':attemptRecorded?'Practice in progress':'Not started';
+ const signature=JSON.stringify(Object.entries(selection).flatMap(([factor,items])=>items.map(n=>Number(factor)+'x'+Number(n))).sort());
+ const journey=statistics.lessonJourney?.signature===signature?statistics.lessonJourney:null;
+ const practiceText=journey?.practiceComplete&&journey?.challengeComplete?'Multiplication complete':journey?.practiceComplete?'Practice complete · Challenge next':practice?practice.event_type==='attempt'?'Practice in progress':'Practice round completed':roundRecorded?'Practice round completed':attemptRecorded?'Practice in progress':'Not started';
  const label=document.createElement('p');label.className='lesson-status';label.textContent=practiceText;summary.append(label);
  for(const [factor,items] of Object.entries(selection)){
   const row=document.createElement('div');row.className='fact-row';
@@ -76,7 +78,8 @@ async function openLearning(a,until){
   summary.append(row);
  }
  $('#multiplicationCard').style.display=facts?'flex':'none';
- $('#multiplicationCard .go').textContent=practiceText==='Not started'?'Start Multiplication':practiceText==='Practice in progress'?'Continue Multiplication':'Practise again';
+ $('#multiplicationCard .go').textContent=practiceText==='Not started'?'Start Multiplication':practiceText==='Multiplication complete'?'View Multiplication':'Continue Multiplication';
+ $('#multiplicationCard').href='multiplication.html?mode=learner&cloud=1'+(journey?.practiceComplete&&!journey?.challengeComplete?'&stage=challenge':journey?.practiceComplete&&journey?.challengeComplete?'&stage=complete':'');
 }
 async function start(){try{let s=await MayaCloud.session();if(s?.user?.email&&await MayaCloud.adultRole()){showOnly('adultBlocked');return}if(!s&&localStorage.getItem('maya_cloud_learner'))await MayaCloud.ensureAnonymous();let a=await MayaCloud.assignment(),until=await MayaCloud.learnerSessionStatus();if(until)await openLearning(a,until);else showOnly('sessionLock')}catch{showOnly('setup');$('#setupMessage').textContent='This device is not authorised yet.'}}
 $('#authorise').onclick=async()=>{let code=$('#learnerCode').value.trim();if(!code)return;$('#setupMessage').textContent='Authorising…';try{await MayaCloud.claimLearner(code);showOnly('sessionLock');$('#lockMessage').textContent='Device authorised. Enter the session PIN to begin.'}catch(e){$('#setupMessage').textContent='The code was not recognised. Please ask a parent to check it.'}};

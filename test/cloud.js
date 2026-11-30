@@ -66,20 +66,32 @@
     }
     return topic.module_path+'?'+query.toString();
   }
-  async function nextAssignedLesson(){
-    const programme=await assignment();
-    for(const topic of (await topics()).filter(topic=>topic.active&&topic.assignment_kind==='lessons')){
-      const selected=new Set((programme.subjects?.[topic.id]?.lessons||[]).map(String));
-      if(!selected.size)continue;
-      const saved=(await progress(topic.id))?.data||{},state=saved.state||{};
-      const completed=new Set((state.mastered||[]).map(String));
-      const records={...(state.lessonProgress||{}),...(saved.lessonProgress||{}),...(saved.lessons||{})};
-      for(const [id,record] of Object.entries(records))if(record?.status==='completed')completed.add(id);
-      const next=topic.lessons.find(lesson=>selected.has(String(lesson.id))&&!completed.has(String(lesson.id)));
-      if(next)return lessonUrl(topic,next.id,'learner');
+  async function nextAssignedActivity(current={}){
+    const programme=await assignment(),queue=[];
+    for(const topic of (await topics()).filter(topic=>topic.active)){
+      const settings=programme.subjects?.[topic.id]||(topic.id==='multiplication'?programme.multiplication:null)||{};
+      if(topic.assignment_kind==='facts'){
+        const keys=Object.entries(settings.selections||{}).flatMap(([factor,items])=>Array.isArray(items)?items.map(n=>Number(factor)+'x'+Number(n)):[]).sort();
+        if(!keys.length)continue;
+        const saved=(await progress(topic.id))?.data||{},signature=JSON.stringify(keys),record=saved.assignmentProgress,journey=saved.stats?.lessonJourney;
+        const completed=record?.signature===signature&&record.status==='completed'||journey?.signature===signature&&journey.practiceComplete&&journey.challengeComplete;
+        let url=lessonUrl(topic,'','learner');
+        if(topic.id==='multiplication'&&journey?.signature===signature&&journey.practiceComplete&&!journey.challengeComplete)url+='&stage=challenge';
+        queue.push({subject:topic.id,lessonId:null,subjectTitle:topic.title,title:topic.title+' practice',url,completed:Boolean(completed)});
+      }else if(topic.assignment_kind==='lessons'){
+        const selected=new Set((settings.lessons||[]).map(String));if(!selected.size)continue;
+        const saved=(await progress(topic.id))?.data||{},state=saved.state||{};
+        const completed=new Set((state.mastered||[]).map(String));
+        const records={...(state.lessonProgress||{}),...(saved.lessonProgress||{}),...(saved.lessons||{})};
+        for(const [id,record] of Object.entries(records))if(record?.status==='completed')completed.add(id);
+        for(const lesson of topic.lessons.filter(lesson=>selected.has(String(lesson.id))))queue.push({subject:topic.id,lessonId:String(lesson.id),subjectTitle:topic.title,title:lesson.title,url:lessonUrl(topic,lesson.id,'learner'),completed:completed.has(String(lesson.id))});
+      }
     }
-    return null;
+    const currentIndex=queue.findIndex(item=>item.subject===current.subject&&(item.lessonId===null?current.lessonId==null:String(item.lessonId)===String(current.lessonId)));
+    const ordered=currentIndex<0?queue:[...queue.slice(currentIndex+1),...queue.slice(0,currentIndex)];
+    return ordered.find(item=>!item.completed)||null;
   }
+  async function nextAssignedLesson(current={}){return (await nextAssignedActivity(current))?.url||null;}
   async function saveTopicAssignments(changes){
     const result=await client.rpc('save_maths_topic_assignments',{p_learner_id:cfg.learnerId,p_changes:changes});
     if(result.error)throw result.error;
@@ -162,5 +174,5 @@
     if(result.error)throw result.error;
     return result.data||[];
   }
-  window.MayaCloud={client,session,ensureAnonymous,signInAdult,adultRole,isAdult,claimLearner,assignment,saveAssignment,topics,lessonUrl,nextAssignedLesson,saveTopicAssignments,saveLessonProgress,addAdult,adults,updateAdult,removeAdult,beginLearnerSession,learnerSessionStatus,endLearnerSession,setLearnerPin,progress,saveProgress,recordEvent,learningEvents,signOut:()=>client.auth.signOut()};
+  window.MayaCloud={client,session,ensureAnonymous,signInAdult,adultRole,isAdult,claimLearner,assignment,saveAssignment,topics,lessonUrl,nextAssignedActivity,nextAssignedLesson,saveTopicAssignments,saveLessonProgress,addAdult,adults,updateAdult,removeAdult,beginLearnerSession,learnerSessionStatus,endLearnerSession,setLearnerPin,progress,saveProgress,recordEvent,learningEvents,signOut:()=>client.auth.signOut()};
 })();

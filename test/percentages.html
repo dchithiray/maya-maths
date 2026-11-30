@@ -1,5 +1,5 @@
 <!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEST · Maya Maths · Percentages</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3"></script><script src="cloud-config.js"></script><script src="cloud.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3"></script><script src="cloud-config.js"></script><script src="cloud.js?v=programme-nav-20261130"></script><script src="learner-navigation.js?v=programme-nav-20261130"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#17324d;background:#fffaf0;font:16px/1.45 "Trebuchet MS",Arial,sans-serif}main{max-width:850px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}progress{display:block;width:100%;height:18px;accent-color:#31875d}#progress-label,#step-label{font-size:.9rem;margin:7px 0}#stage{background:#fff;border:1px solid #d8e4ed;border-radius:16px;padding:16px}h1{font-size:1.5rem;margin:14px 0 10px}h2{font-size:1.25rem;margin:0 0 10px}p{margin:10px 0}.hundred-grid{display:grid;grid-template-columns:20px repeat(10,minmax(0,1fr));gap:3px;width:min(100%,290px);margin:12px auto}.square{display:block;aspect-ratio:1;border:1px solid #73958a;background:white}.shaded{background:#126658!important;color:white}.row-number{display:grid;place-items:center;font-size:.8rem}.fraction-bar{display:flex;gap:3px;margin:12px 0}.fraction-bar span{flex:1;min-height:38px;background:#e6eee9;text-align:center;padding:8px 2px;border:1px solid #73958a}.counter-set,.choices,.select-parts,.offers{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.shops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.shop-panel{padding:12px;border:1px solid #d8e4ed;border-radius:10px;background:#f8fbfd}.shop-panel h3{margin:0 0 8px}.shop-panel input{width:100%;max-width:none}.shop-panel p{margin:6px 0}.counter-set span{font-size:1.5rem}.select-rows{display:grid;gap:3px;width:min(100%,320px);margin:12px auto}.select-rows button{display:grid;grid-template-columns:52px repeat(10,minmax(0,1fr));align-items:center;gap:2px;padding:3px;min-height:26px}.select-rows button[aria-pressed=true] .square{background:#126658}.bundles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.bundles div{padding:10px;background:#e6eee9;border:1px solid #73958a;border-radius:6px}button{font:inherit;border:1px solid #73958a;border-radius:9px;background:white;color:#17324d;min-height:44px;padding:8px 13px;cursor:pointer}button[aria-pressed=true]{background:#126658;color:white}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #af6016;outline-offset:2px}label{display:block;margin:8px 0}input{display:block;width:min(100%,180px);font:inherit;padding:6px;border:1px solid #73958a;border-radius:6px}textarea{display:block;width:100%;font:inherit;padding:6px;border:1px solid #73958a;border-radius:6px}nav{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:10px 0;background:#fffaf0;border-top:1px solid #d8e4ed}#continue,#next{background:#347fb8;color:white}#feedback{min-height:24px}a{color:inherit}[hidden]{display:none!important}@media(max-width:450px){main{padding:9px}#stage{padding:12px}.bundles{grid-template-columns:repeat(2,1fr)}nav button{flex:1;padding:8px}}
 </style><meta name="robots" content="noindex,nofollow"></head><body><main><header><strong>🧩 Maya Maths · Percentages</strong><a id="return">Return</a></header>
@@ -63,9 +63,10 @@
  function showComplete(){
   finished=true;updateProgress();
   stage.replaceChildren(el('h2','Lesson complete'),el('p','You have completed all '+steps.length+' activities.'));
-  message('Choose Next lesson when you are ready.');
+  message(review?'Your preview is complete. Return to the Tutor library.':'');
   byId('continue').hidden=true;byId('check').hidden=true;byId('hint').hidden=true;
-  byId('next').hidden=false;byId('next').disabled=false;
+  byId('next').hidden=!review;byId('next').disabled=!review;
+  if(!review){byId('continue').closest('nav').style.display='none';window.MayaLearnerNavigation.renderCompletion({container:stage,subject:'percentages',lessonId:id,save:persist});}
  }
 
  function message(text){frameStatus.textContent=text;}
@@ -254,8 +255,7 @@
   if(!authorised||!finished)return;
   try{await persist();}catch{message('Your work is saved on this device. Reconnect before continuing.');return;}
   if(review){location.href='parent.html';return;}
-  const programme=await MayaCloud.assignment(),queue=programme.percentages||[],next=queue[queue.indexOf(id)+1];
-  location.href=next?'percentages.html?mode=learner&lesson='+encodeURIComponent(next):'learner.html';
+  location.href=(await MayaCloud.nextAssignedActivity({subject:'percentages',lessonId:id}))?.url||'learner.html';
  };
  byId('return').onclick=async event=>{
   event.preventDefault();
