@@ -63,8 +63,6 @@
  function showComplete(){
   finished=true;updateProgress();
   stage.replaceChildren(el('h2','Lesson complete'),el('p','You have completed all '+steps.length+' activities.'));
-  const revisit=el('button','Review this lesson',{type:'button'});
-  revisit.onclick=()=>{finished=false;index=0;drafts={};render();};stage.append(revisit);
   message('Choose Next lesson when you are ready.');
   byId('continue').hidden=true;byId('check').hidden=true;byId('hint').hidden=true;
   byId('next').hidden=false;byId('next').disabled=false;
@@ -238,7 +236,7 @@
   }
   available(correct);
   const worked=stage.querySelector('[data-worked]');if(worked)worked.hidden=!correct;
-  message(correct?(step.type==='forms'?feedback:step.type==='explain'?'Your explanation is recorded for Tutor review. Choose Continue.':'Correct. Choose Continue when you are ready.'):feedback);
+  message(correct?(step.type==='forms'?'Correct. '+feedback+' Choose Continue when you are ready.':step.type==='explain'?'Your explanation is recorded for Tutor review. Choose Continue.':step.reason?'Correct. Your explanation is recorded for Tutor review. Choose Continue when you are ready.':'Correct. Choose Continue when you are ready.'):feedback);
  }
  stage.addEventListener('input',()=>{available(false);message('');const worked=stage.querySelector('[data-worked]');if(worked)worked.hidden=true;});
  byId('check').onclick=validate;

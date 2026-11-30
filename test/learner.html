@@ -9,9 +9,8 @@
 const $=s=>document.querySelector(s);let lockTimer;
 function showOnly(id){for(const x of ['setup','sessionLock','adultBlocked','learning'])$('#'+x).classList.toggle('hidden',x!==id);$('#lockNow').classList.toggle('hidden',id!=='learning')}
 function scheduleLock(until){clearTimeout(lockTimer);let left=new Date(until).getTime()-Date.now();if(left<=0){showOnly('sessionLock');return}lockTimer=setTimeout(()=>{showOnly('sessionLock');$('#lockMessage').textContent='The session has ended. Ask an adult to start another session if needed.'},left)}
-const FRACTION_NAMES={"0": "What is a fraction?", "1": "Why fractions matter", "2": "The whole", "3": "Equal parts", "4": "Halves", "5": "Thirds", "6": "Quarters", "7": "Numerator & denominator", "8": "Sixths", "9": "Eighths", "10": "Tenths", "11": "Making one whole", "12": "Compare & connect", "13": "Equivalent fractions", "14": "Simplifying fractions", "15": "Compare & order", "16": "Quarter pieces beyond one whole", "17": "Like denominators", "18": "Finding a common denominator", "181": "Compare fractions with different denominators", "19": "Unlike denominators", "20": "Find a fraction of a number", "21": "Whole number \u00d7 fraction", "22": "Fraction \u00d7 fraction"};
 async function openLearning(a,until){
- const topics=await MayaCloud.topics();
+ const topics=(await MayaCloud.topics()).filter(topic=>topic.active);
  const selection=a.multiplication?.selections||{};
  const facts=Object.values(selection).reduce((total,items)=>total+items.length,0);
  let events=[];try{events=await MayaCloud.learningEvents(365);}catch{}
@@ -57,7 +56,7 @@ async function openLearning(a,until){
    link.href=MayaCloud.lessonUrl(topic,item.lesson.id,'learner');
    const label=document.createElement('span'),status=document.createElement('small'),name=document.createElement('b'),action=document.createElement('span');
    status.className='lesson-status';status.textContent=(item.status==='completed'?'✓ ':'')+item.text;name.textContent=item.lesson.title;
-   action.className='lesson-action';action.textContent=item.status==='completed'?'Review lesson →':item.status==='in-progress'?'Continue lesson →':'Start lesson →';
+   action.className='lesson-action';action.textContent=item.status==='completed'?'View completion':item.status==='in-progress'?'Continue lesson →':'Start lesson →';
    label.append(status,name);link.append(label,action);list.append(link);
   }
   section.append(title,summary,list);container.append(section);
