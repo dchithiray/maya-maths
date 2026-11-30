@@ -34,5 +34,34 @@
   yes.onclick=()=>navigate(true);home.onclick=()=>navigate(false);retry.onclick=prepare;
   const completion=prepare();return {panel,ready:completion};
  }
- window.MayaLearnerNavigation={renderCompletion};
+ let toolkitDialog=null,toolkitFrame=null,toolkitOpener=null;
+ function restoreToolkitFocus(){toolkitOpener?.focus?.();}
+ function closeToolkit(){
+  if(!toolkitDialog)return;
+  if(typeof toolkitDialog.close==='function')toolkitDialog.close();
+  else{toolkitDialog.removeAttribute('open');restoreToolkitFocus();}
+ }
+ function openToolkit(opener){
+  if(!toolkitDialog){
+   const style=element('style',null);style.id='mayaToolkitStyles';
+   style.textContent='.maya-toolkit-dialog{display:none;width:min(1100px,96vw);height:90vh;max-width:96vw;max-height:94vh;padding:0;border:1px solid #d8e4ed;border-radius:18px;background:#fff;color:#17324d}.maya-toolkit-dialog[open]{display:flex;flex-direction:column}.maya-toolkit-dialog::backdrop{background:#17324d88}.maya-toolkit-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #d8e4ed;font:16px/1.4 "Trebuchet MS",Arial,sans-serif}.maya-toolkit-back{font:inherit;font-weight:800;min-height:44px;padding:10px 14px;border:1px solid #91aaa8;border-radius:10px;background:#347fb8;color:white;cursor:pointer}.maya-toolkit-frame{border:0;flex:1;min-height:0;width:100%;background:white}@media(max-width:600px){.maya-toolkit-dialog{width:98vw;max-width:98vw;height:94vh}.maya-toolkit-bar{padding:10px}}';document.head.append(style);
+   toolkitDialog=element('dialog',null,'maya-toolkit-dialog');toolkitDialog.id='mayaToolkitDialog';toolkitDialog.setAttribute('aria-label','Fraction toolkit reference');
+   const bar=element('div',null,'maya-toolkit-bar'),title=element('strong','Fraction Toolkit'),back=element('button','Back to my work','maya-toolkit-back');back.type='button';back.onclick=closeToolkit;
+   toolkitFrame=element('iframe',null,'maya-toolkit-frame');toolkitFrame.title='Fraction toolkit reference';
+   const url=new URL('fraction-toolkit.html',location.href);url.searchParams.set('embedded','1');toolkitFrame.src=url.href;
+   bar.append(title,back);toolkitDialog.append(bar,toolkitFrame);toolkitDialog.addEventListener('close',restoreToolkitFocus);document.body.append(toolkitDialog);
+  }
+  toolkitOpener=opener;
+  toolkitDialog.querySelector('.maya-toolkit-back').textContent=new URL(location.href).pathname.endsWith('/learner.html')?'Back to my lessons':'Back to my work';
+  if(!toolkitDialog.hasAttribute('open')){if(typeof toolkitDialog.showModal==='function')toolkitDialog.showModal();else toolkitDialog.setAttribute('open','');}
+  toolkitDialog.querySelector('.maya-toolkit-back').focus?.();
+ }
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==undefined&&event.button!==0)return;
+  const link=event.target?.closest?.('a[href]');if(!link||!String(link.getAttribute('href')).includes('fraction-toolkit.html'))return;
+  const requested=new URL(link.getAttribute('href'),location.href),expected=new URL('fraction-toolkit.html',location.href);
+  if(requested.origin!==expected.origin||requested.pathname!==expected.pathname)return;
+  event.preventDefault();openToolkit(link);
+ });
+ window.MayaLearnerNavigation={renderCompletion,openToolkit,closeToolkit};
 })();
