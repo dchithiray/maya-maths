@@ -14,8 +14,8 @@ async function openLearning(a,until){
  const selection=a.multiplication?.selections||{};
  const facts=Object.values(selection).reduce((total,items)=>total+items.length,0);
  let events=[];try{events=await MayaCloud.learningEvents(365);}catch{}
- const progressByTopic={};
- await Promise.all(topics.map(async topic=>{try{progressByTopic[topic.id]=(await MayaCloud.progress(topic.id))?.data||{}}catch{progressByTopic[topic.id]={}}}));
+ const progressByTopic={},progressUpdatedAt={};
+ await Promise.all(topics.map(async topic=>{try{const saved=await MayaCloud.progress(topic.id);progressByTopic[topic.id]=saved?.data||{};progressUpdatedAt[topic.id]=saved?.updated_at}catch{progressByTopic[topic.id]={}}}));
  const cards=[];
  for(const topic of topics.filter(topic=>topic.assignment_kind==='lessons')){
   const selected=a.subjects?.[topic.id]?.lessons||[];
@@ -63,7 +63,11 @@ async function openLearning(a,until){
  }
  const summary=$('#multiplicationSummary');summary.replaceChildren();
  const practice=events.filter(event=>event.subject==='multiplication'&&(!a.updated_at||event.occurred_at>=a.updated_at)).sort((x,y)=>new Date(y.occurred_at)-new Date(x.occurred_at)).find(event=>['attempt','practice_complete','challenge_complete'].includes(event.event_type));
- const practiceText=practice?practice.event_type==='attempt'?'Practice in progress':'Practice round completed':'Not started';
+ const statistics=progressByTopic.multiplication?.stats||{},programmeStart=new Date(a.updated_at||0).getTime();
+ const roundRecorded=[...(statistics.sessions||[]),...(statistics.supportedSessions||[]),...(statistics.challengeSessions||[])].some(round=>new Date(round.at||0).getTime()>=programmeStart);
+ const selectedKeys=Object.entries(selection).flatMap(([factor,items])=>items.map(n=>factor+' × '+n));
+ const attemptRecorded=new Date(progressUpdatedAt.multiplication||0).getTime()>=programmeStart&&selectedKeys.some(key=>(statistics.facts?.[key]?.attempts||0)+(statistics.supportedFacts?.[key]?.attempts||0)>0);
+ const practiceText=practice?practice.event_type==='attempt'?'Practice in progress':'Practice round completed':roundRecorded?'Practice round completed':attemptRecorded?'Practice in progress':'Not started';
  const label=document.createElement('p');label.className='lesson-status';label.textContent=practiceText;summary.append(label);
  for(const [factor,items] of Object.entries(selection)){
   const row=document.createElement('div');row.className='fact-row';

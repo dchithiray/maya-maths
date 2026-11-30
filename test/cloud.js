@@ -66,6 +66,20 @@
     }
     return topic.module_path+'?'+query.toString();
   }
+  async function nextAssignedLesson(){
+    const programme=await assignment();
+    for(const topic of (await topics()).filter(topic=>topic.active&&topic.assignment_kind==='lessons')){
+      const selected=new Set((programme.subjects?.[topic.id]?.lessons||[]).map(String));
+      if(!selected.size)continue;
+      const saved=(await progress(topic.id))?.data||{},state=saved.state||{};
+      const completed=new Set((state.mastered||[]).map(String));
+      const records={...(state.lessonProgress||{}),...(saved.lessonProgress||{}),...(saved.lessons||{})};
+      for(const [id,record] of Object.entries(records))if(record?.status==='completed')completed.add(id);
+      const next=topic.lessons.find(lesson=>selected.has(String(lesson.id))&&!completed.has(String(lesson.id)));
+      if(next)return lessonUrl(topic,next.id,'learner');
+    }
+    return null;
+  }
   async function saveTopicAssignments(changes){
     const result=await client.rpc('save_maths_topic_assignments',{p_learner_id:cfg.learnerId,p_changes:changes});
     if(result.error)throw result.error;
@@ -148,5 +162,5 @@
     if(result.error)throw result.error;
     return result.data||[];
   }
-  window.MayaCloud={client,session,ensureAnonymous,signInAdult,adultRole,isAdult,claimLearner,assignment,saveAssignment,topics,lessonUrl,saveTopicAssignments,saveLessonProgress,addAdult,adults,updateAdult,removeAdult,beginLearnerSession,learnerSessionStatus,endLearnerSession,setLearnerPin,progress,saveProgress,recordEvent,learningEvents,signOut:()=>client.auth.signOut()};
+  window.MayaCloud={client,session,ensureAnonymous,signInAdult,adultRole,isAdult,claimLearner,assignment,saveAssignment,topics,lessonUrl,nextAssignedLesson,saveTopicAssignments,saveLessonProgress,addAdult,adults,updateAdult,removeAdult,beginLearnerSession,learnerSessionStatus,endLearnerSession,setLearnerPin,progress,saveProgress,recordEvent,learningEvents,signOut:()=>client.auth.signOut()};
 })();
