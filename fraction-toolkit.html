@@ -41,7 +41,7 @@
   </style>
 </head>
 <body>
-  <nav class="toolbar" aria-label="Toolkit navigation"><a href="index.html">← Maya Maths Home</a><a href="fractions.html">Return to Fractions</a></nav>
+  <nav class="toolbar" aria-label="Toolkit navigation"><a id="toolkitBack" href="learner.html">Back to my lessons</a></nav>
   <main class="sheet">
     <header class="head">
       <div><h1>Maya’s Fraction Operations Toolkit</h1><p>A one-page reminder: look at the sign, then use the matching rule.</p></div>
@@ -95,5 +95,18 @@
     </section>
     <p class="footer">Use this page as a reminder. Show every calculation on working paper so mistakes can be found and corrected.</p>
   </main>
-</body>
+<script>
+(function(){
+ const toolbar=document.querySelector('.toolbar'),back=document.getElementById('toolkitBack');
+ if(new URLSearchParams(location.search).get('embedded')==='1'&&window.parent!==window){toolbar.hidden=true;toolbar.style.display='none';return;}
+ try{
+  const source=new URL(document.referrer),here=new URL(location.href),folder=here.pathname.slice(0,here.pathname.lastIndexOf('/')+1);
+  const sourceFolder=source.pathname.slice(0,source.pathname.lastIndexOf('/')+1);
+  if(source.origin!==here.origin||sourceFolder!==folder||!source.pathname.endsWith('.html')||source.pathname===here.pathname)return;
+  const safe=new URLSearchParams();for(const key of ['mode','cloud','lesson','table','stage'])if(source.searchParams.has(key))safe.set(key,source.searchParams.get(key));
+  back.href=source.pathname+(safe.size?'?'+safe.toString():'');back.textContent='Back to where I was';
+  back.onclick=event=>{if(history.length>1){event.preventDefault();history.back();}};
+ }catch(error){}
+})();
+</script></body>
 </html>

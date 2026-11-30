@@ -94,12 +94,16 @@ h3{margin:0 0 10px}.sub{font-size:clamp(1rem,2.5vw,1.18rem);color:#4b647c;margin
   .factor-grid,.fact-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
-</style>
+
+.round-navigation{position:sticky;bottom:0;background:#fffffff5;border-top:1px solid var(--line);padding:12px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;z-index:20;margin-top:16px;border-radius:12px}
+.round-navigation button{min-height:46px}.round-progress{display:block;width:100%;height:14px;accent-color:var(--green);margin:10px 0 18px}#multiplicationSaveMessage{margin-top:12px;color:var(--red)}
+header{flex-wrap:wrap}#programmeHome{text-decoration:none;font-weight:900}#practice .card{padding-bottom:12px}@media(max-width:600px){.round-navigation button{flex:1;min-width:120px}}
+.journey-steps{display:flex;gap:8px;margin:0 0 16px}.journey-steps span{flex:1;padding:10px;text-align:center;border:1px solid var(--line);border-radius:10px;background:white}.journey-steps .current{background:var(--blue-soft);border-color:var(--blue);font-weight:900}</style>
 </head>
 <body>
 <div class="app">
-<header><div class="brand">🧩 Maya Maths</div><div class="chip" id="versionChip">Foundation 2.0.5g Supported Practice</div></header>
-<main>
+<header><div class="brand">🧩 Maya Maths</div><div class="chip" id="versionChip">Foundation 2.0.5g Supported Practice</div><a id="programmeHome" class="nav hidden" href="learner.html">Learner home</a></header>
+<main><p id="multiplicationSaveMessage" role="status"></p><nav id="journeySteps" class="journey-steps hidden" aria-label="Multiplication stages"><span data-journey-step>Learn</span><span data-journey-step>Practice</span><span data-journey-step>Challenge</span></nav>
 <section id="generalHome" class="screen active">
   <div class="card hero">
     <div class="icon">✨</div><h1>Maya Maths</h1>
@@ -126,19 +130,20 @@ h3{margin:0 0 10px}.sub{font-size:clamp(1rem,2.5vw,1.18rem);color:#4b647c;margin
 
 <section id="practice" class="screen">
   <div class="topbar"><div id="practiceProgress" style="font-weight:900"></div><button class="nav" data-learner-home>🏠 Learner Home</button></div>
+  <progress id="roundProgress" class="round-progress" max="1" value="0" aria-label="Practice round progress"></progress>
   <div class="card">
     <p class="sub" style="text-align:center">Take your time. Accuracy comes before speed.</p>
     <div id="equation" class="equation"></div>
     <input id="answer" class="flash" inputmode="numeric" aria-label="Your answer">
-    <div class="actions"><button id="thinkBtn" class="secondary">🧠 Another Way to Think</button><button id="checkBtn" class="primary">Check Answer</button></div>
+    <div class="actions"><button id="thinkBtn" class="secondary">🧠 Another Way to Think</button></div>
     <div id="feedback" class="feedback">Type your answer, or explore another way to think.</div>
-    <div class="actions"><button id="nextBtn" class="primary hidden">Next Question</button></div>
+    <div class="round-navigation"><button id="checkBtn" class="secondary">Check my answer</button><button id="nextBtn" class="primary" disabled>Continue</button></div>
   </div>
 </section>
 
 <section id="complete" class="screen">
   <div class="card hero"><div class="icon">🌟</div><h2 id="completeTitle">Fantastic work!</h2><p id="completeText" class="sub"></p>
-  <div class="actions"><button id="practiceAgain" class="primary">Practice Again</button><button class="secondary" data-learner-home>🏠 Learner Home</button></div></div>
+  <div class="round-navigation"><button id="practiceAgain" class="secondary">Practice Again</button><button id="programmeDone" class="secondary hidden">Learner home</button><button id="nextAssigned" class="primary hidden" disabled>Next lesson</button></div></div>
 </section>
 
 <section id="learn" class="screen">
@@ -146,9 +151,9 @@ h3{margin:0 0 10px}.sub{font-size:clamp(1rem,2.5vw,1.18rem);color:#4b647c;margin
   <div class="card hero"><div class="icon" id="learnIcon">🧠</div><h2 id="learnTitle"></h2><p class="sub" id="learnSub"></p><div class="notice" id="learnBody"></div><div class="actions"><button class="primary" id="learnPractice">Start Supported Practice</button></div></div>
 </section>
 
-<section id="challenge" class="screen">
+<section id="challenge" class="screen"><progress id="challengeRoundProgress" class="round-progress" max="1" value="0" aria-label="Challenge progress"></progress>
   <div class="topbar"><button class="nav" data-learner-home>🏠 Learner Home</button></div>
-  <div class="card hero"><div class="icon">🎯</div><h2 id="challengeTitle">Challenge</h2><div class="pill" id="challengeLevel">Guided Practice</div><p class="sub" id="challengeQuestion"></p><input id="challengeAnswer" class="flash" inputmode="numeric"><div class="actions"><button id="challengeCheck" class="primary">Check Answer</button><button id="challengeNext" class="secondary hidden">Next Challenge</button></div><div id="challengeFeedback" class="feedback">Type your answer.</div><div id="challengeWorking" class="notice hidden"></div></div>
+  <div class="card hero"><div class="icon">🎯</div><h2 id="challengeTitle">Challenge</h2><div class="pill" id="challengeLevel">Guided Practice</div><p class="sub" id="challengeQuestion"></p><input id="challengeAnswer" class="flash" inputmode="numeric"><div id="challengeFeedback" class="feedback">Type your answer.</div><div id="challengeWorking" class="notice hidden"></div><div class="round-navigation"><button id="challengeCheck" class="secondary">Check my answer</button><button id="challengeNext" class="primary" disabled>Continue</button></div></div>
 </section>
 
 <section id="parentLogin" class="screen">
@@ -237,7 +242,7 @@ h3{margin:0 0 10px}.sub{font-size:clamp(1rem,2.5vw,1.18rem);color:#4b647c;margin
 </main>
 <footer>Maya Maths · Foundation 2.0.5g Supported Practice</footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3"></script><script src="cloud-config.js"></script><script src="cloud.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3"></script><script src="cloud-config.js"></script><script src="cloud.js?v=programme-nav-20261130"></script><script src="learner-navigation.js?v=programme-nav-20261130"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -249,8 +254,73 @@ const defaults={
   stats:{sessions:[],weak:{},facts:{}}
 };
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-let cloudStatsTimer;
-function write(key,value){if(key==='mm_stats'&&typeof adultReviewMode!=='undefined'&&adultReviewMode)return;localStorage.setItem(key,JSON.stringify(value));if(key==='mm_stats'&&typeof cloudMode!=='undefined'&&cloudMode&&!adultReviewMode&&window.MayaCloud){clearTimeout(cloudStatsTimer);cloudStatsTimer=setTimeout(()=>MayaCloud.saveProgress('multiplication',{stats:value,summary:multiplicationCloudSummary(value)}).catch(console.error),700)}}
+let cloudStatsTimer,cloudStatsChain=Promise.resolve(),completionLookup=0,navigationBusy=false,completionStage='practice',nextStageAction=null;
+const cloudEventJobs=[];
+function queueCloudStats(){
+ if(!cloudMode||adultReviewMode||!window.MayaCloud)return Promise.resolve();
+ const snapshot=JSON.parse(JSON.stringify(stats));
+ cloudStatsChain=cloudStatsChain.catch(()=>{}).then(()=>MayaCloud.saveProgress('multiplication',{stats:snapshot,assignmentProgress:{signature:lessonCoverageSignature(),status:snapshot.lessonJourney?.signature===lessonCoverageSignature()&&snapshot.lessonJourney.practiceComplete&&snapshot.lessonJourney.challengeComplete?'completed':'in-progress'},summary:multiplicationCloudSummary(snapshot)}));
+ return cloudStatsChain;
+}
+function recordMultiplicationEvent(...args){
+ const job={args,done:false};cloudEventJobs.push(job);
+ job.promise=MayaCloud.recordEvent(...args).then(()=>{job.done=true});return job.promise;
+}
+async function saveBeforeLeaving(){
+ if(!cloudMode||adultReviewMode)return;
+ if(answered&&currentResult)commitCurrentResult();
+ clearTimeout(cloudStatsTimer);await queueCloudStats();
+ await Promise.all(cloudEventJobs.filter(job=>!job.done).map(job=>job.promise.catch(()=>MayaCloud.recordEvent(...job.args).then(()=>{job.done=true}))));
+}
+async function leaveMultiplication(next=false){
+ if(!cloudMode){learnerHome();return;}
+ if(next&&!(journey().practiceComplete&&journey().challengeComplete))return;
+ if(navigationBusy)return;navigationBusy=true;
+ const button=next?$('nextAssigned'):$('programmeDone');button.disabled=true;
+ try{await saveBeforeLeaving();location.href=adultReviewMode?'review.html':next?(await MayaCloud.nextAssignedLesson()||'learner.html'):'learner.html'}
+ catch(error){navigationBusy=false;$('multiplicationSaveMessage').textContent='Your work could not be saved. Check your connection and try again.';button.disabled=false;$('multiplicationSaveMessage').scrollIntoView?.({block:'nearest'})}
+}
+function journey(){
+ const signature=lessonCoverageSignature();
+ return stats.lessonJourney?.signature===signature?stats.lessonJourney:{signature,supportedComplete:false,practiceComplete:false,challengeComplete:false};
+}
+function markJourney(step){stats.lessonJourney={...journey(),[step]:true,updatedAt:new Date().toISOString()};write('mm_stats',stats)}
+function startChallenge(){
+ challengeIndex=0;challengeCorrect=0;challengeAnswered=0;loadChallenge();show('challenge');
+}
+function continueJourney(){
+ if(nextStageAction==='challenge')startChallenge();
+ else if(nextStageAction==='practice')startPractice('independent');
+}
+async function updateRoundNavigation(){
+ const token=++completionLookup,home=$('programmeDone'),next=$('nextAssigned'),action=$('practiceAgain'),state=journey();
+ const footer=home.closest('.round-navigation');footer.hidden=false;footer.classList.remove('hidden');$('complete').querySelector('.maya-completion')?.remove();
+ home.classList.remove('hidden','primary');home.classList.add('secondary');home.disabled=false;
+ home.textContent=adultReviewMode?'Return to Tutor library':cloudMode?'Learner home':'Multiplication menu';
+ next.classList.add('hidden');next.disabled=true;action.classList.remove('hidden','secondary');action.classList.add('primary');nextStageAction=null;
+ $('multiplicationSaveMessage').textContent='';
+ if(completionStage==='supported'){
+  $('completeTitle').textContent='Supported practice complete';action.textContent='Start independent practice';nextStageAction='practice';return;
+ }
+ if(!state.practiceComplete){
+  $('completeTitle').textContent=completionStage==='challenge'?'Challenge complete':'Practice round complete';
+  action.textContent=completionStage==='challenge'?'Complete independent practice':'Continue practice';nextStageAction='practice';return;
+ }
+ if(!state.challengeComplete){
+  $('completeTitle').textContent='Practice complete';action.textContent='Start Challenge';nextStageAction='challenge';return;
+ }
+ $('completeTitle').textContent='Lesson complete';action.classList.add('hidden');home.classList.add('primary');home.classList.remove('secondary');
+ if(!cloudMode||!learnerMode)return;
+ footer.hidden=true;footer.classList.add('hidden');
+ window.MayaLearnerNavigation.renderCompletion({container:$('complete').querySelector('.card'),subject:'multiplication',save:saveBeforeLeaving});
+ return;
+}
+function updateJourneySteps(id){
+ const steps=$('journeySteps');steps.classList.toggle('hidden',!['learn','practice','challenge','complete'].includes(id));
+ const index=id==='learn'||id==='practice'&&practiceMode==='supported'||id==='complete'&&completionStage==='supported'?0:id==='challenge'||id==='complete'&&completionStage==='challenge'?2:1;
+ steps.querySelectorAll('[data-journey-step]').forEach((step,i)=>{step.classList.toggle('current',i===index);if(i===index)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current')});
+}
+function write(key,value){if(key==='mm_stats'&&typeof adultReviewMode!=='undefined'&&adultReviewMode)return;localStorage.setItem(key,JSON.stringify(value));if(key==='mm_stats'&&typeof cloudMode!=='undefined'&&cloudMode&&!adultReviewMode&&window.MayaCloud){clearTimeout(cloudStatsTimer);cloudStatsTimer=setTimeout(()=>queueCloudStats().catch(console.error),700)}}
 function multiplicationCloudSummary(value){let s=value?.sessions?.[0];return s?`Latest practice: ${s.correct}/${s.total} correct and ${s.independent}/${s.total} independent`:'Multiplication practice started'}
 function showConfirmation(element,message,type='success'){
   element.className=`feedback ${type}`;
@@ -270,7 +340,7 @@ let tempSelections={}; Object.entries(lesson.selections).forEach(([f,fs])=>tempS
 function selectedFactors(obj=tempSelections){return Object.keys(obj).map(Number).sort((a,b)=>a-b)}
 function primaryFactor(){return selectedFactors(lesson.selections)[0]||lesson.factor||8}
 function lessonFactPairs(){return selectedFactors(lesson.selections).flatMap(f=>(lesson.selections[String(f)]||[]).map(n=>({f,n})))}
-function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='parentArea')renderParent();if(id==='learnerHome')renderLearner()}
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='parentArea')renderParent();if(id==='learnerHome')renderLearner();if(id==='complete')updateRoundNavigation();updateJourneySteps(id)}
 const pageMode = new URLSearchParams(location.search).get('mode');
 const learnerMode = pageMode==='learner';
 const adultReviewMode = pageMode==='preview'||pageMode==='review';
@@ -292,6 +362,14 @@ function generalHome(){show('generalHome')}
 function goHome(){ learnerMode ? learnerHome() : generalHome(); }
 document.querySelectorAll('[data-general-home]').forEach(b=>b.addEventListener('click',goHome));
 document.querySelectorAll('[data-learner-home]').forEach(b=>b.addEventListener('click',learnerHome));
+if(cloudMode){
+ document.querySelectorAll('[data-learner-home]').forEach(button=>button.textContent='Multiplication menu');
+ $('programmeHome').classList.remove('hidden');$('programmeHome').textContent=adultReviewMode?'Tutor library':'Learner home';$('programmeHome').href=adultReviewMode?'review.html':'learner.html';
+ $('programmeHome').onclick=event=>{event.preventDefault();leaveMultiplication(false)};
+}
+$('programmeDone').onclick=()=>leaveMultiplication(false);
+$('nextAssigned').onclick=()=>leaveMultiplication(true);
+
 $('enterLearner').addEventListener('click',learnerHome);
 $('enterParentLogin').addEventListener('click',()=>location.href='parent.html');
 $('pinCheck').addEventListener('click',()=>location.href='parent.html');
@@ -562,8 +640,8 @@ function startPractice(mode='independent'){
   if(!(practiceMode==='supported'?makeSupportedCards():makeCards()))return;
   practicePaused=false;$('practiceStart').querySelector('.mt').textContent='Start Practice';index=0;correct=0;independent=0;strategyCount=0;mistakes={};loadCard();show('practice')
 }
-function loadCard(){answered=false;cardStrategyCount=0;strategyIndex=0;currentResult=null;const {f,n}=cards[index];$('equation').textContent=`${f} × ${n} = ?`;$('answer').value='';$('answer').disabled=false;$('checkBtn').disabled=false;$('thinkBtn').disabled=practiceMode!=='supported';$('thinkBtn').textContent='🧠 Another Way to Think';$('feedback').className='feedback';$('feedback').textContent=practiceMode==='supported'?'Supported Practice: try the answer, or use Another Way to Think whenever you want.':'Independent Practice: type your answer, then check it. Help unlocks after your first attempt.';$('nextBtn').classList.add('hidden');$('practiceProgress').textContent=`${practiceMode==='supported'?'Supported Practice':'Practice'} · Question ${index+1} of ${cards.length}`;setTimeout(()=>$('answer').focus(),80)}
-$('practiceStart').addEventListener('click',()=>{if(practicePaused&&cards.length&&index<cards.length){practicePaused=false;$('practiceStart').querySelector('.mt').textContent='Start Practice';loadCard();show('practice')}else startPractice('independent')});$('practiceAgain').addEventListener('click',()=>startPractice(practiceMode));
+function loadCard(){answered=false;cardStrategyCount=0;strategyIndex=0;currentResult=null;const {f,n}=cards[index];$('equation').textContent=`${f} × ${n} = ?`;$('answer').value='';$('answer').disabled=false;$('checkBtn').disabled=false;$('thinkBtn').disabled=practiceMode!=='supported';$('thinkBtn').textContent='🧠 Another Way to Think';$('feedback').className='feedback';$('feedback').textContent=practiceMode==='supported'?'Supported Practice: try the answer, or use Another Way to Think whenever you want.':'Independent Practice: type your answer, then check it. Help unlocks after your first attempt.';$('nextBtn').classList.remove('hidden');$('nextBtn').disabled=true;$('nextBtn').textContent='Continue';$('roundProgress').max=cards.length;$('roundProgress').value=index;$('practiceProgress').textContent=`${practiceMode==='supported'?'Supported Practice':'Practice'} · Question ${index+1} of ${cards.length}`;setTimeout(()=>$('answer').focus(),80)}
+$('practiceStart').addEventListener('click',()=>{if(practicePaused&&cards.length&&index<cards.length){practicePaused=false;$('practiceStart').querySelector('.mt').textContent='Start Practice';loadCard();show('practice')}else startPractice('independent')});$('practiceAgain').addEventListener('click',continueJourney);
 $('thinkBtn').addEventListener('click',()=>{
   if(practiceMode!=='supported'&&!answered)return;
   const {f,n}=cards[index],ways=strategyLibrary(f,n);
@@ -576,9 +654,9 @@ function checkAnswer(){
   const {f,n}=cards[index],expected=f*n,actual=Number($('answer').value);
   const firstCorrect=actual===expected;
   currentResult={f,n,actual,mode:practiceMode,correctFirst:firstCorrect,independent:practiceMode==='independent'&&firstCorrect&&cardStrategyCount===0,strategies:cardStrategyCount,committed:false};
-  if(firstCorrect){correct++;if(cardStrategyCount===0)independent++;$('feedback').className='feedback success';$('feedback').textContent=cardStrategyCount===0?'Exactly right — independent recall!':'Exactly right — good reasoning!'}
+  if(firstCorrect){correct++;if(cardStrategyCount===0)independent++;$('feedback').className='feedback success';$('feedback').textContent=cardStrategyCount===0?'Correct — independent recall!':'Correct — good reasoning!'}
   else{const key=`${f} × ${n}`;mistakes[key]=(mistakes[key]||0)+1;$('feedback').className='feedback try';$('feedback').innerHTML=`The answer is ${expected}.<br>Say it aloud: ${f} times ${n} is ${expected}.`}
-  $('thinkBtn').disabled=!settings.allowStrategies;$('nextBtn').textContent=index===cards.length-1?'Finish':'Next Question';$('nextBtn').classList.remove('hidden')
+  $('thinkBtn').disabled=!settings.allowStrategies;$('nextBtn').textContent=index===cards.length-1?'Finish practice':'Continue';$('nextBtn').disabled=false;$('nextBtn').classList.remove('hidden');$('roundProgress').value=index+1
 }
 $('checkBtn').addEventListener('click',checkAnswer);$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')checkAnswer()});
 function commitCurrentResult(){
@@ -590,7 +668,7 @@ function commitCurrentResult(){
     rec.attempts++;
     if(currentResult.correctFirst)rec.correct++;
     rec.strategies+=currentResult.strategies||0;
-    rec.recent.unshift({date:new Date().toLocaleDateString('en-AU'),correct:!!currentResult.correctFirst,strategies:currentResult.strategies||0});
+    rec.recent.unshift({at:new Date().toISOString(),date:new Date().toLocaleDateString('en-AU'),correct:!!currentResult.correctFirst,strategies:currentResult.strategies||0});
     rec.recent=rec.recent.slice(0,6);
     supported[key]=rec;stats.supportedFacts=supported;
   }else{
@@ -599,28 +677,29 @@ function commitCurrentResult(){
     if(currentResult.correctFirst)rec.firstCorrect++;else rec.firstWrong++;
     if(currentResult.independent)rec.independent++;
     rec.strategies+=currentResult.strategies||0;
-    rec.recent.unshift({date:new Date().toLocaleDateString('en-AU'),correct:!!currentResult.correctFirst,independent:!!currentResult.independent,strategies:currentResult.strategies||0});
+    rec.recent.unshift({at:new Date().toISOString(),date:new Date().toLocaleDateString('en-AU'),correct:!!currentResult.correctFirst,independent:!!currentResult.independent,strategies:currentResult.strategies||0});
     rec.recent=rec.recent.slice(0,6);
     stats.facts[key]=rec;
   }
   currentResult.committed=true;
-  if(cloudMode&&learnerMode&&window.MayaCloud)MayaCloud.recordEvent('multiplication','attempt',key,{fact:key,answer:currentResult.actual,correctAnswer:currentResult.f*currentResult.n,correct:!!currentResult.correctFirst,supported:currentResult.mode==='supported'||!currentResult.independent,strategies:currentResult.strategies||0}).catch(console.error);
+  if(cloudMode&&learnerMode&&window.MayaCloud)recordMultiplicationEvent('multiplication','attempt',key,{fact:key,answer:currentResult.actual,correctAnswer:currentResult.f*currentResult.n,correct:!!currentResult.correctFirst,supported:currentResult.mode==='supported'||!currentResult.independent,strategies:currentResult.strategies||0}).catch(console.error);
   write('mm_stats',stats);
 }
-$('nextBtn').addEventListener('click',()=>{commitCurrentResult();if(index<cards.length-1){index++;loadCard()}else finishPractice()});
+$('nextBtn').addEventListener('click',()=>{if(!answered||!currentResult)return;commitCurrentResult();if(index<cards.length-1){index++;loadCard()}else finishPractice()});
 function finishPractice(){
+  completionStage=practiceMode==='supported'?'supported':'practice';
   if(practiceMode==='supported'){
     stats.supportedSessions=stats.supportedSessions||[];
-    stats.supportedSessions.unshift({date:new Date().toLocaleDateString('en-AU'),factor:selectedFactors(lesson.selections).join(','),correct,total:cards.length,strategies:strategyCount});
-    stats.supportedSessions=stats.supportedSessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)MayaCloud.recordEvent('multiplication','practice_complete','Supported practice',{correct,total:cards.length,independent:0,strategies:strategyCount,supported:true,factors:selectedFactors(lesson.selections)}).catch(console.error);
+    stats.supportedSessions.unshift({at:new Date().toISOString(),date:new Date().toLocaleDateString('en-AU'),factor:selectedFactors(lesson.selections).join(','),correct,total:cards.length,strategies:strategyCount});
+    stats.supportedSessions=stats.supportedSessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)recordMultiplicationEvent('multiplication','practice_complete','Supported practice',{correct,total:cards.length,independent:0,strategies:strategyCount,supported:true,factors:selectedFactors(lesson.selections)}).catch(console.error);
     $('practiceAgain').textContent='Practise with Support Again';
     $('completeTitle').textContent=profile.encouragement;
     $('completeText').textContent=`${profile.name}, you completed ${cards.length} supported-practice question${cards.length===1?'':'s'} and answered ${correct} correctly. You explored ${strategyCount} way${strategyCount===1?'':'s'} of thinking. Supported Practice does not count as independent recall.`;
-    show('complete');return;
+    markJourney('supportedComplete');show('complete');return;
   }
   Object.entries(mistakes).forEach(([k,v])=>stats.weak[k]=(stats.weak[k]||0)+v);
-  stats.sessions.unshift({date:new Date().toLocaleDateString('en-AU'),factor:selectedFactors(lesson.selections).join(','),correct,total:cards.length,independent,strategies:strategyCount});
-  stats.sessions=stats.sessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)MayaCloud.recordEvent('multiplication','practice_complete','Independent practice',{correct,total:cards.length,independent,strategies:strategyCount,supported:false,factors:selectedFactors(lesson.selections)}).catch(console.error);
+  stats.sessions.unshift({at:new Date().toISOString(),date:new Date().toLocaleDateString('en-AU'),factor:selectedFactors(lesson.selections).join(','),correct,total:cards.length,independent,strategies:strategyCount});
+  stats.sessions=stats.sessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)recordMultiplicationEvent('multiplication','practice_complete','Independent practice',{correct,total:cards.length,independent,strategies:strategyCount,supported:false,factors:selectedFactors(lesson.selections)}).catch(console.error);
   // Coverage is based only on facts that were actually presented in completed rounds.
   let coverage=readCoverage();
   const selectedKeys=lessonFactPairs().map(factKey);
@@ -641,6 +720,7 @@ function finishPractice(){
     const roundSummary=cycle.rounds>1?` In this final round: ${correct} out of ${cards.length} correct.`:'';
     $('completeText').textContent=lessonSummary+roundSummary;
   }
+  if(!left)markJourney('practiceComplete');
   show('complete')
 }
 function renderStats(){
@@ -795,7 +875,7 @@ function currentChallengeBank(){
   if(!pairs.length)return null;
   const fs=selectedFactors(lesson.selections);
   const isFullSingle=fs.length===1 && (lesson.selections[String(fs[0])]||[]).length===12;
-  if(isFullSingle) return (challengeBank[fs[0]]||[]).map(c=>({...c,_factor:fs[0]}));
+  if(isFullSingle&&(challengeBank[fs[0]]||[]).length) return challengeBank[fs[0]].map(c=>({...c,_factor:fs[0]}));
   // Targeted/mixed lessons retain the exact saved fact pool, while restoring the
   // approved three-stage word-problem progression: Guided → Apply → Challenge.
   const picks=[pairs[0],pairs[Math.floor((pairs.length-1)/2)],pairs[pairs.length-1]];
@@ -804,15 +884,15 @@ function currentChallengeBank(){
 function loadChallenge(){
   const bank=currentChallengeBank();
   if(!bank){$('challengeLevel').textContent='Coming Soon';$('challengeTitle').textContent='Challenge Coming Soon';$('challengeQuestion').textContent=`The special ${primaryFactor()}s challenge is still being developed.`;$('challengeAnswer').classList.add('hidden');$('challengeCheck').classList.add('hidden');$('challengeNext').classList.add('hidden');return}
-  const c=bank[challengeIndex];$('challengeLevel').textContent=`${c.level} · Challenge ${challengeIndex+1} of ${bank.length}`;$('challengeTitle').textContent=c.title;$('challengeQuestion').textContent=c.q;$('challengeAnswer').classList.remove('hidden');$('challengeCheck').classList.remove('hidden');$('challengeAnswer').value='';$('challengeAnswer').disabled=false;$('challengeCheck').disabled=false;$('challengeNext').classList.add('hidden');$('challengeWorking').classList.add('hidden');$('challengeWorking').innerHTML='';$('challengeFeedback').className='feedback';$('challengeFeedback').textContent='Type your answer.';setTimeout(()=>$('challengeAnswer').focus(),80)
+  const c=bank[challengeIndex];$('challengeLevel').textContent=`${c.level} · Challenge ${challengeIndex+1} of ${bank.length}`;$('challengeTitle').textContent=c.title;$('challengeQuestion').textContent=c.q;$('challengeAnswer').classList.remove('hidden');$('challengeCheck').classList.remove('hidden');$('challengeAnswer').value='';$('challengeAnswer').disabled=false;$('challengeCheck').disabled=false;$('challengeNext').classList.remove('hidden');$('challengeNext').disabled=true;$('challengeNext').textContent='Continue';$('challengeRoundProgress').max=bank.length;$('challengeRoundProgress').value=challengeIndex;$('challengeWorking').classList.add('hidden');$('challengeWorking').innerHTML='';$('challengeFeedback').className='feedback';$('challengeFeedback').textContent='Type your answer.';setTimeout(()=>$('challengeAnswer').focus(),80)
 }
-$('challengeBtn').addEventListener('click',()=>{challengeIndex=0;challengeCorrect=0;challengeAnswered=0;loadChallenge();show('challenge')});
+$('challengeBtn').addEventListener('click',startChallenge);
 $('challengeCheck').addEventListener('click',()=>{
-  const bank=currentChallengeBank();if(!bank)return;const c=bank[challengeIndex];if($('challengeAnswer').value.trim()===''){$('challengeFeedback').className='feedback try';$('challengeFeedback').textContent='Type an answer first.';return}
-  const actual=Number($('challengeAnswer').value),ok=actual===c.a;challengeAnswered++;if(ok)challengeCorrect++;if(cloudMode&&learnerMode&&window.MayaCloud)MayaCloud.recordEvent('multiplication','attempt',c.title,{stage:c.level,answer:actual,correctAnswer:c.a,correct:ok,supported:false,challenge:true}).catch(console.error);$('challengeAnswer').disabled=true;$('challengeCheck').disabled=true;$('challengeFeedback').className=ok?'feedback success':'feedback try';$('challengeFeedback').textContent=ok?'Exactly right! Here is how the answer was built.':`The answer is ${c.a}. Here is how it is worked out.`;$('challengeWorking').innerHTML=`<strong>How we worked it out</strong>${c._stage===2?`<div class="flow"><div class="step"><b>Selected fact</b><br>${c._fact} groups of ${c._factor} = ${c._baseAnswer}</div><div class="arrow">→</div><div class="step"><b>Add ${c._extra} extra</b><br>${c._baseAnswer} + ${c._extra} = ${c.a}</div></div>`:(c._fact!=null?practiceVisual(c._factor,c._fact):challengeVisual(c._factor||primaryFactor(),challengeIndex))}<br>${c.work}`;$('challengeWorking').classList.remove('hidden');
-  if(challengeIndex<bank.length-1){$('challengeNext').textContent='Next Challenge';$('challengeNext').classList.remove('hidden')}else{$('challengeNext').textContent='Finish';$('challengeNext').classList.remove('hidden')}
+  if($('challengeCheck').disabled)return;const bank=currentChallengeBank();if(!bank||!bank.length)return;const c=bank[challengeIndex];if($('challengeAnswer').value.trim()===''){$('challengeFeedback').className='feedback try';$('challengeFeedback').textContent='Type an answer first.';return}
+  const actual=Number($('challengeAnswer').value),ok=actual===c.a;challengeAnswered++;if(ok)challengeCorrect++;if(cloudMode&&learnerMode&&window.MayaCloud)recordMultiplicationEvent('multiplication','attempt',c.title,{stage:c.level,answer:actual,correctAnswer:c.a,correct:ok,supported:false,challenge:true}).catch(console.error);$('challengeAnswer').disabled=true;$('challengeCheck').disabled=true;$('challengeFeedback').className=ok?'feedback success':'feedback try';$('challengeFeedback').textContent=ok?'Correct. Here is how the answer was built.':`The answer is ${c.a}. Here is how it is worked out.`;$('challengeWorking').innerHTML=`<strong>How we worked it out</strong>${c._stage===2?`<div class="flow"><div class="step"><b>Selected fact</b><br>${c._fact} groups of ${c._factor} = ${c._baseAnswer}</div><div class="arrow">→</div><div class="step"><b>Add ${c._extra} extra</b><br>${c._baseAnswer} + ${c._extra} = ${c.a}</div></div>`:(c._fact!=null?practiceVisual(c._factor,c._fact):challengeVisual(c._factor||primaryFactor(),challengeIndex))}<br>${c.work}`;$('challengeWorking').classList.remove('hidden');
+  $('challengeNext').textContent=challengeIndex<bank.length-1?'Continue':'Finish challenge';$('challengeNext').disabled=false;$('challengeRoundProgress').value=challengeIndex+1;
 });
-$('challengeNext').addEventListener('click',()=>{const bank=currentChallengeBank();if(bank&&challengeIndex<bank.length-1){challengeIndex++;loadChallenge()}else{stats.challengeSessions=stats.challengeSessions||[];stats.challengeSessions.unshift({date:new Date().toLocaleDateString('en-AU'),correct:challengeCorrect,total:challengeAnswered,factor:selectedFactors(lesson.selections).join(',')});stats.challengeSessions=stats.challengeSessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)MayaCloud.recordEvent('multiplication','challenge_complete','Challenge',{correct:challengeCorrect,total:challengeAnswered,factors:selectedFactors(lesson.selections)}).catch(console.error);learnerHome()}});
+$('challengeNext').addEventListener('click',()=>{if($('challengeNext').disabled)return;$('challengeNext').disabled=true;const bank=currentChallengeBank();if(bank&&challengeIndex<bank.length-1){challengeIndex++;loadChallenge()}else{stats.challengeSessions=stats.challengeSessions||[];stats.challengeSessions.unshift({at:new Date().toISOString(),date:new Date().toLocaleDateString('en-AU'),correct:challengeCorrect,total:challengeAnswered,factor:selectedFactors(lesson.selections).join(',')});stats.challengeSessions=stats.challengeSessions.slice(0,50);write('mm_stats',stats);if(cloudMode&&learnerMode&&window.MayaCloud)recordMultiplicationEvent('multiplication','challenge_complete','Challenge',{correct:challengeCorrect,total:challengeAnswered,factors:selectedFactors(lesson.selections)}).catch(console.error);markJourney('challengeComplete');completionStage='challenge';$('completeText').textContent='You completed '+challengeAnswered+' challenge questions and answered '+challengeCorrect+' correctly.';show('complete')}});
 const deleteHistoryConfirm=$('deleteHistoryConfirm');
 const deleteHistoryBtn=$('deleteHistory');
 deleteHistoryConfirm.addEventListener('input',()=>{
@@ -832,10 +912,10 @@ async function startMultiplication(){
  if(adultReviewMode&&window.MayaCloud){let role=await MayaCloud.adultRole();if(!role){location.replace('parent.html');return}let banner=document.createElement('div');banner.style.cssText='margin:14px auto 0;width:min(1120px,calc(100% - 28px));padding:13px 16px;border:2px solid #e5bd69;border-radius:14px;background:#fff5dc;color:#17324d;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap';banner.innerHTML='<span><strong>Adult review mode</strong><br><small>Your answers and activity will not be recorded as Maya\'s learning.</small></span><a href="review.html" style="padding:9px 12px;border-radius:10px;background:#fff;color:#17324d;border:1px solid #d8e4ed;text-decoration:none;font-weight:900">← Review Centre</a>';document.querySelector('.app').insertBefore(banner,document.querySelector('main'))}
  if(learnerMode&&cloudMode&&window.MayaCloud){try{let until=await MayaCloud.learnerSessionStatus();if(!until){location.replace('learner.html?locked=1');return}let left=new Date(until).getTime()-Date.now();setTimeout(()=>location.replace('learner.html?locked=1'),Math.max(0,left))}catch(e){location.replace('learner.html?locked=1');return}}
  if(cloudMode&&window.MayaCloud){try{let a=await MayaCloud.assignment(),m=a.multiplication||{};if(pageMode==='review'){let requested=Number(new URLSearchParams(location.search).get('table')),f=requested>=2&&requested<=9?requested:3;m={selections:{[String(f)]:Array.from({length:12},(_,i)=>i+1)},questions:10}}lesson={factor:Number(Object.keys(m.selections||{})[0]||8),facts:Object.values(m.selections||{})[0]||[],selections:m.selections||{},questions:Number(m.questions||10)};if(!adultReviewMode)localStorage.setItem('mm_lesson',JSON.stringify(lesson));if(learnerMode){let p=await MayaCloud.progress('multiplication');if(p?.data?.stats){stats=p.data.stats;localStorage.setItem('mm_stats',JSON.stringify(stats))}}tempSelections={};Object.entries(lesson.selections).forEach(([f,fs])=>tempSelections[f]=new Set(fs))}catch(e){console.error(e);alert('Maya’s cloud programme could not be loaded. Please return to Maya’s Learning and try again.')}}
- renderGeneral();renderLearner();if(direct==='learner'||adultReviewMode)show('learnerHome');
+ renderGeneral();renderLearner();if(direct==='learner'||adultReviewMode){if(learnerMode&&new URLSearchParams(location.search).get('stage')==='complete'&&journey().practiceComplete&&journey().challengeComplete){completionStage='challenge';$('completeText').textContent='You completed your assigned practice and Challenge.';show('complete');}else if(learnerMode&&new URLSearchParams(location.search).get('stage')==='challenge'&&journey().practiceComplete&&!journey().challengeComplete)startChallenge();else show('learnerHome');}
 }
 startMultiplication();
 </script><script>if(!new URLSearchParams(location.search).has('mode'))document.getElementById('enterParentLogin').addEventListener('click',e=>{e.stopImmediatePropagation();location.href='parent.html'},true);</script>
-<script>if(new URLSearchParams(location.search).get('mode')==='learner'){let b=document.createElement('button');b.textContent='🔒 Lock now';b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 13px;border-radius:12px;border:1px solid #d8e4ed;background:white;color:#17324d;font-weight:800;box-shadow:0 5px 18px #17324d33';b.onclick=async()=>{try{await MayaCloud.endLearnerSession()}catch{}location.href='learner.html'};document.body.appendChild(b)}</script>
+<script>if(new URLSearchParams(location.search).get('mode')==='learner'){let b=document.createElement('button');b.textContent='🔒 Lock now';b.className='nav';b.onclick=async()=>{try{await MayaCloud.endLearnerSession()}catch{}location.href='learner.html'};document.querySelector('.app>header').appendChild(b)}</script>
 </body>
 </html>
